@@ -81,7 +81,8 @@ const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}cat
 const LV=[{n:'سهل',l:7,h:5,x:1},{n:'صعب',l:4,h:2,x:2},{n:'أسطوري',l:1,h:0,x:3}];
 let tab='home',cat='f',R=null,timer=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const norm=s=>String(s).toLowerCase().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\u064B-\u0652ـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[گڨ]/g,'غ').replace(/[^a-z0-9\u0621-\u064A]+/g,' ').trim().split(' ').map(w=>w.replace(/^ال(?=..)/,'')).join('');
+const G=__SYN__;
+__MATCH__
 const names=(r,i)=>r.k==='clue'?r.a[i].slice(1):r.a[i];
 const target=r=>Math.min(10,r.a.length);
 const ids=c=>D.map((r,i)=>i).filter(i=>D[i].c===c);
@@ -185,7 +186,7 @@ function draw(msg=''){
 }
 function guess(v){
  const n=norm(v);if(!n||R.over)return;
- const hits=R.r.a.map((x,j)=>j).filter(j=>names(R.r,j).some(a=>norm(a)===n));
+ const hits=findHits(R.r.a.map((x,j)=>names(R.r,j)),v);
  const j=hits.find(j=>!R.found.includes(j));let msg,bad=false;
  if(j!=null){R.found.push(j);R.score+=10*LV[R.lv].x*(R.timed?2:1);S.answers++;R.end+=5000;msg='✅ صح'+(R.timed?' +5 ثواني':'');fx('ok');
   if(R.found.length>=target(R.r))return finish('🏆 عاشت إيدك!',true)}

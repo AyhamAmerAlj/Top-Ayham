@@ -81,7 +81,49 @@ const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}cat
 const LV=[{n:'سهل',l:7,h:5,x:1},{n:'صعب',l:4,h:2,x:2},{n:'أسطوري',l:1,h:0,x:3}];
 let tab='home',cat='f',R=null,timer=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const norm=s=>String(s).toLowerCase().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\u064B-\u0652ـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[گڨ]/g,'غ').replace(/[^a-z0-9\u0621-\u064A]+/g,' ').trim().split(' ').map(w=>w.replace(/^ال(?=..)/,'')).join('');
+const G=[["إنكلترا", "إنجلترا", "انقلترا", "England"], ["أمريكا", "الولايات المتحدة", "الولايات المتحدة الأمريكية", "امريكا", "USA", "United States", "America"], ["ألمانيا", "المانيا", "Germany"], ["إيطاليا", "ايطاليا", "Italy"], ["إسبانيا", "اسبانيا", "أسبانيا", "Spain"], ["فرنسا", "France"], ["البرازيل", "برازيل", "Brazil"], ["الأرجنتين", "ارجنتين", "Argentina"], ["أوروغواي", "أورغواي", "الأوروغواي", "اوروجواي", "Uruguay"], ["هولندا", "Netherlands", "Holland"], ["البرتغال", "برتغال", "Portugal"], ["السعودية", "المملكة العربية السعودية", "Saudi Arabia", "Saudi"], ["الإمارات", "الامارات العربية المتحدة", "UAE", "Emirates"], ["كوريا الجنوبية", "كوريا", "South Korea", "Korea"], ["الاتحاد السوفيتي", "الاتحاد السوفياتي", "السوفيت", "USSR", "Soviet Union"], ["المغرب", "Morocco"], ["العراق", "Iraq"], ["اليابان", "Japan"], ["المجر", "هنغاريا", "Hungary"], ["تشيكوسلوفاكيا", "Czechoslovakia"], ["اسكتلندا", "إسكتلندا", "سكوتلندا", "Scotland"], ["ريال مدريد", "الريال", "الملكي", "Real Madrid"], ["برشلونة", "برشلونه", "البارسا", "البرسا", "Barcelona", "Barca"], ["بايرن ميونخ", "بايرن", "بايرن ميونيخ", "البايرن", "Bayern", "Bayern Munich"], ["ميلان", "إيه سي ميلان", "اي سي ميلان", "AC Milan", "Milan"], ["إنتر ميلان", "انتر", "الإنتر", "انترميلان", "Inter", "Inter Milan"], ["مانشستر يونايتد", "مان يونايتد", "اليونايتد", "يونايتد", "Manchester United", "Man United", "Man Utd"], ["مانشستر سيتي", "مان سيتي", "السيتي", "سيتي", "Manchester City", "Man City"], ["باريس سان جيرمان", "باريس", "بي اس جي", "PSG", "Paris Saint Germain"], ["يوفنتوس", "اليوفي", "جوفنتوس", "Juventus", "Juve"], ["ليفربول", "Liverpool"], ["تشيلسي", "تشلسي", "Chelsea"], ["أرسنال", "ارسنال", "آرسنال", "Arsenal"], ["دورتموند", "بوروسيا دورتموند", "Dortmund", "Borussia Dortmund"], ["أتلتيكو مدريد", "اتلتيكو", "Atletico Madrid", "Atletico"], ["توتنهام", "توتنهام هوتسبير", "السبيرز", "Tottenham", "Spurs"], ["ميسي", "ليونيل ميسي", "Messi", "Lionel Messi"], ["كريستيانو رونالدو", "كريستيانو", "رونالدو البرتغالي", "CR7", "Cristiano Ronaldo", "Cristiano"], ["رونالدو الظاهرة", "الظاهرة", "رونالدو البرازيلي", "R9", "Ronaldo Nazario"], ["محمد صلاح", "صلاح", "مو صلاح", "Salah", "Mohamed Salah"], ["زيدان", "زين الدين زيدان", "Zidane"], ["مارادونا", "دييغو مارادونا", "Maradona"], ["بيليه", "Pele"], ["مبابي", "امبابي", "كيليان مبابي", "Mbappe"], ["هالاند", "ايرلينغ هالاند", "Haaland"], ["مودريتش", "لوكا مودريتش", "Modric"], ["ليفاندوفسكي", "ليفا", "روبرت ليفاندوفسكي", "Lewandowski"], ["بنزيما", "كريم بنزيما", "Benzema"], ["مورينيو", "جوزيه مورينيو", "Mourinho"], ["غوارديولا", "بيب", "بيب غوارديولا", "Guardiola", "Pep"], ["أنشيلوتي", "كارلو أنشيلوتي", "Ancelotti"], ["GTA V", "GTA 5", "جي تي اي 5", "قراند 5", "حرامي السيارات 5", "Grand Theft Auto V"], ["GTA IV", "GTA 4", "جي تي اي 4", "قراند 4", "Grand Theft Auto IV"], ["GTA VI", "GTA 6", "جي تي اي 6", "قراند 6", "Grand Theft Auto VI"], ["San Andreas", "GTA San Andreas", "سان اندرياس", "قراند سان اندرياس"], ["The Witcher 3", "ويتشر 3", "ويتشر", "ذا ويتشر", "The Witcher", "Witcher"], ["The Last of Us", "ذا لاست اوف اس", "لاست اوف اس", "لاست اوف أس", "TLOU"], ["Red Dead Redemption 2", "RDR2", "ريد ديد 2", "ريد ديد ريدمبشن 2"], ["Elden Ring", "الدن رينغ", "إلدن رينج", "ايلدن رنج"], ["God of War", "غود اوف وار", "قود اوف وار", "جود اوف وار", "إله الحرب"], ["Minecraft", "ماينكرافت", "ماين كرافت"], ["PlayStation 2", "PS2", "بلايستيشن 2", "بلي ستيشن 2", "سوني 2"], ["PlayStation 5", "PS5", "بلايستيشن 5", "بلي ستيشن 5", "سوني 5"], ["Nintendo", "نينتندو", "ننتندو"], ["Sony", "سوني", "PlayStation", "بلايستيشن"], ["Microsoft", "مايكروسوفت", "Xbox", "اكس بوكس"], ["Rockstar", "روكستار", "روك ستار", "Rockstar Games"], ["Naughty Dog", "نوتي دوغ", "نوتي دوج"], ["FromSoftware", "فروم سوفتوير", "From Software"], ["Ubisoft", "يوبي سوفت", "يوبيسوفت"], ["Capcom", "كابكوم"], ["Valve", "فالف"], ["كريتوس", "Kratos"], ["غيرالت", "جيرالت", "قيرالت", "Geralt"]];
+/* Smart answer matching. Exact meaning first, then spelling variants, then small typos. */
+const SKIP=/^(نادي|منتخب|لعبه|سلسله|دوله|شركه|اللاعب|المدرب)\s+/;
+function norm(s){
+ return String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064B-\u065F\u0670ـ]/g,'')
+  .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+  .replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ء/g,'')
+  .replace(/[گڨ]/g,'غ').replace(/ڤ/g,'ف').replace(/پ/g,'ب').replace(/چ/g,'تش').replace(/ک/g,'ك').replace(/ی/g,'ي')
+  .replace(/['’`]/g,'').replace(/[^a-z0-9\u0621-\u064A]+/g,' ').trim().replace(SKIP,'').replace(/^the /,'')
+  .split(' ').map(w=>w.replace(/^ال(?=..)/,'')).join('');
+}
+const SYNMAP=new Map();G.forEach((g,i)=>g.forEach(n=>SYNMAP.set(norm(n),i)));
+function expand(list){const out=new Set();list.forEach(a=>{const n=norm(a);out.add(n);const g=SYNMAP.get(n);if(g!==undefined)G[g].forEach(x=>out.add(norm(x)))});return [...out]}
+/* every name the game knows: a real name of something else is never treated as a typo */
+const KNOWN=new Set();D.forEach(r=>r.a.forEach(x=>expand(r.k==='clue'?x.slice(1):x).forEach(n=>KNOWN.add(n))));G.forEach(g=>g.forEach(n=>KNOWN.add(norm(n))));
+/* sounds that Arabic writers swap when spelling foreign names */
+const SOFT=['جغك','تط','سص','دض','ذزظ'];
+function dist(a,b){
+ const m=a.length,n=b.length,t=[];
+ for(let i=0;i<=m;i++){t[i]=[i];for(let j=1;j<=n;j++)t[i][j]=i?0:j}
+ const gap=c=>'اوي'.includes(c)?.6:1;
+ const sub=(x,y)=>x===y?0:SOFT.some(g=>g.includes(x)&&g.includes(y))?.6:('اوي'.includes(x)&&'اوي'.includes(y))?.6:1;
+ for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){
+  let v=Math.min(t[i-1][j]+gap(a[i-1]),t[i][j-1]+gap(b[j-1]),t[i-1][j-1]+sub(a[i-1],b[j-1]));
+  if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,t[i-2][j-2]+1);
+  t[i][j]=v}
+ return t[m][n];
+}
+const numbers=s=>(s.match(/\d+|i{2,3}$|iv$|vi{0,3}$/g)||[]).join();
+const limit=len=>len<4?0:len<8?1:len<12?1.6:2;
+/* returns indexes of the answers the input means ([] when wrong or ambiguous) */
+function findHits(lists,input){
+ const n=norm(input);if(!n)return [];
+ const all=lists.map(expand);
+ const exact=all.map((l,j)=>l.includes(n)?j:-1).filter(j=>j>=0);
+ if(exact.length)return exact;
+ if(/^\d+$/.test(n)||KNOWN.has(n))return [];
+ let best=9,hits=[];
+ all.forEach((l,j)=>{let d=9;l.forEach(a=>{if(numbers(a)!==numbers(n)||a.length<4||Math.abs(a.length-n.length)>2)return;const x=dist(n,a);if(x<=limit(Math.min(a.length,n.length))&&x<d)d=x});
+  if(d<best){best=d;hits=[j]}else if(d===best&&d<9)hits.push(j)});
+ return new Set(hits.map(j=>norm(lists[j][0]))).size===1?hits:[];
+}
+
 const names=(r,i)=>r.k==='clue'?r.a[i].slice(1):r.a[i];
 const target=r=>Math.min(10,r.a.length);
 const ids=c=>D.map((r,i)=>i).filter(i=>D[i].c===c);
@@ -185,7 +227,7 @@ function draw(msg=''){
 }
 function guess(v){
  const n=norm(v);if(!n||R.over)return;
- const hits=R.r.a.map((x,j)=>j).filter(j=>names(R.r,j).some(a=>norm(a)===n));
+ const hits=findHits(R.r.a.map((x,j)=>names(R.r,j)),v);
  const j=hits.find(j=>!R.found.includes(j));let msg,bad=false;
  if(j!=null){R.found.push(j);R.score+=10*LV[R.lv].x*(R.timed?2:1);S.answers++;R.end+=5000;msg='✅ صح'+(R.timed?' +5 ثواني':'');fx('ok');
   if(R.found.length>=target(R.r))return finish('🏆 عاشت إيدك!',true)}
