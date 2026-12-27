@@ -1,7 +1,7 @@
 import json,pathlib
 here=pathlib.Path(__file__).parent
 exec((here/'base.py').read_text())
-for f in ('more.py','big.py','big2.py','big3.py'): exec((here/f).read_text())
+for f in ('more.py','big.py','big2.py','big3.py','emoji.py'): exec((here/f).read_text())
 exec((here/'synonyms.py').read_text())
 out=(here/'app.html').read_text().replace('__SYN__',json.dumps(GROUPS,ensure_ascii=False)).replace('__MATCH__',(here/'match.js').read_text()).replace('__DATA__',json.dumps(P,ensure_ascii=False,separators=(',',':')))
 (here.parent/'www'/'index.html').write_text(out)
