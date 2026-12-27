@@ -7,7 +7,7 @@ struct TopAyhamApp: App {
         WindowGroup {
             ZStack {
                 Color(red: 42/255, green: 23/255, blue: 12/255).ignoresSafeArea()
-                WebView()
+                WebView().ignoresSafeArea(.container)
             }
             .preferredColorScheme(.dark)
         }
@@ -15,8 +15,22 @@ struct TopAyhamApp: App {
 }
 
 struct WebView: UIViewRepresentable {
+    final class Haptics: NSObject, WKScriptMessageHandler {
+        func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+            switch message.body as? String {
+            case "ok": UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            case "bad": UINotificationFeedbackGenerator().notificationOccurred(.error)
+            case "win": UINotificationFeedbackGenerator().notificationOccurred(.success)
+            default: break
+            }
+        }
+    }
+
     func makeUIView(context: Context) -> WKWebView {
-        let web = WKWebView()
+        let config = WKWebViewConfiguration()
+        config.userContentController.add(Haptics(), name: "haptic")
+        let web = WKWebView(frame: .zero, configuration: config)
+        web.scrollView.contentInsetAdjustmentBehavior = .never
         web.isOpaque = false
         web.backgroundColor = .clear
         web.scrollView.backgroundColor = .clear
