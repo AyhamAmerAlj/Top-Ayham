@@ -4,7 +4,7 @@
 @font-face{font-family:Tajawal;src:url(Tajawal.ttf)}
 :root{--tx:#fff6ea;--mut:#d6bfa6;--gold:#eabd80;--f:#bfe3a0;--g:#ffc08a;--bad:#ff8d78;--ac:var(--gold)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:Tajawal,system-ui,sans-serif;color:var(--tx);background:#24130a;line-height:1.55;min-height:100vh;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 108px);max-width:620px;margin:auto}
+body{font-family:Tajawal,system-ui,sans-serif,'Apple Color Emoji';color:var(--tx);background:#24130a;line-height:1.55;min-height:100vh;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 108px);max-width:620px;margin:auto}
 .blob{position:fixed;z-index:-1;border-radius:50%;pointer-events:none;will-change:transform}
 .b1{width:90vmax;height:90vmax;top:-35vmax;right:-40vmax;background:radial-gradient(circle,#9c643a 0,#63361a 35%,transparent 68%);animation:flow 13s ease-in-out infinite alternate}
 .b2{width:70vmax;height:70vmax;bottom:-25vmax;left:-35vmax;background:radial-gradient(circle,#b98a5c 0,#6c3d1d 32%,transparent 68%);animation:flow 17s ease-in-out infinite alternate-reverse}
@@ -46,6 +46,28 @@ body.playing{padding-bottom:calc(env(safe-area-inset-bottom) + 20px)}
 @keyframes fall{to{transform:translate(var(--dx),80vh) rotate(720deg);opacity:0}}
 .lock{opacity:.5}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+[data-theme=dark]{--tx:#f5f5f7;--mut:#a7a7b0;--gold:#eabd80}
+[data-theme=dark] body{background:#000}
+[data-theme=dark] .b1{background:radial-gradient(circle,#3a3a48,#17171e 35%,transparent 68%)}
+[data-theme=dark] .b2{background:radial-gradient(circle,#4a3a2c,#1b1510 32%,transparent 68%)}
+[data-theme=dark] .b3{background:radial-gradient(circle,rgba(120,130,190,.25),transparent 65%)}
+[data-theme=dark] .bar{background:rgba(12,12,16,.65)}
+[data-theme=light]{--tx:#1d1a17;--mut:#6b625a;--gold:#8a5420;--f:#2f7d32;--g:#a55312;--bad:#c62f1c}
+[data-theme=light] body{background:#f7f5f2}
+[data-theme=light] .b1{background:radial-gradient(circle,#f3cfa6,#f6e3cf 35%,transparent 68%)}
+[data-theme=light] .b2{background:radial-gradient(circle,#cfdcf2,#e6ecf6 32%,transparent 68%)}
+[data-theme=light] .b3{background:radial-gradient(circle,rgba(255,190,150,.35),transparent 65%)}
+[data-theme=light] :is(.glass,button,input){background:linear-gradient(135deg,rgba(255,255,255,.85),rgba(255,255,255,.45) 45%,rgba(255,255,255,.65));border-color:rgba(120,90,60,.16);box-shadow:inset 1px 1px 1px #fff,inset -1px -1px 1px rgba(150,110,70,.14),0 8px 22px rgba(90,60,30,.13)}
+[data-theme=light] .on{background:linear-gradient(150deg,#fbdcb0,#d0934f 60%,#eab879);color:#2a150a}
+[data-theme=light] .nav button{background:none;border-color:transparent;box-shadow:none}
+[data-theme=light] .nav button.on{background:rgba(160,110,60,.18);color:var(--tx)}
+[data-theme=light] .slot{background:rgba(255,255,255,.7);border-color:rgba(120,90,60,.16)}
+[data-theme=light] .slot.ok{background:rgba(110,190,100,.2);border-color:var(--f)}
+[data-theme=light] .slot.miss{border-color:var(--bad)}
+[data-theme=light] .bar{background:rgba(255,255,255,.7)}
+[data-theme=light] .meter{background:rgba(90,60,30,.14)}
+[data-theme=light] h1{text-shadow:none}
 </style></head><body>
 <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 <main id="app"></main><nav class="nav glass" id="nav"></nav>
@@ -53,7 +75,7 @@ body.playing{padding-bottom:calc(env(safe-area-inset-bottom) + 20px)}
 const D=__DATA__;
 const $=s=>document.querySelector(s),app=$('#app'),nav=$('#nav');
 const KEY='topayham2';
-const blank={name:'',photo:'',best:{},done:{},ach:{},wins:0,answers:0,daily:'',streak:0,sound:true,level:0,timed:false};
+const blank={name:'',photo:'',best:{},done:{},ach:{},wins:0,answers:0,daily:'',streak:0,sound:true,theme:'brown',level:0,timed:false};
 let S={...blank};try{S={...blank,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
 const LV=[{n:'سهل',l:7,h:5,x:1},{n:'صعب',l:4,h:2,x:2},{n:'أسطوري',l:1,h:0,x:3}];
@@ -87,6 +109,8 @@ function fx(kind){
 }
 function party(){for(let i=0;i<50;i++){const s=document.createElement('i');s.className='spark';s.style.cssText=`left:${Math.random()*100}vw;top:${Math.random()*20}vh;background:hsl(${25+Math.random()*25} 85% ${55+Math.random()*30}%);--dx:${Math.random()*120-60}px;animation-delay:${Math.random()*.4}s`;document.body.append(s);setTimeout(()=>s.remove(),1900)}}
 function toast(t){const d=document.createElement('div');d.className='toast glass';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)}
+const THEMES=[['brown','🤎 بني'],['dark','🌙 داكن'],['light','☀️ أبيض']];
+function applyTheme(){document.documentElement.dataset.theme=S.theme;try{window.webkit.messageHandlers.theme.postMessage(S.theme)}catch(e){}}
 function checkAch(){ACH.forEach(a=>{if(!S.ach['got_'+a[0]]&&a[3]()){S.ach['got_'+a[0]]=1;toast(a[1]+' إنجاز جديد: '+a[2])}});store()}
 const avatar=(cls='')=>`<div class="av ${cls}">${S.photo?`<img src="${S.photo}" alt="">`:esc((S.name||'A').trim()[0]||'A')}</div>`;
 function on(sel,fn){app.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b))}
@@ -127,6 +151,7 @@ function me(){
  <input id="name" maxlength="24" placeholder="اكتب اسمك" value="${esc(S.name)}" style="margin:12px 0">
  <input id="file" type="file" accept="image/*" hidden><div class="row"><button id="pick" class="on">📷 اختر صورة</button>${S.photo?'<button id="rm">احذف الصورة</button>':''}</div></div>
  <div class="grid">${[['النقاط',total()],['الانتصارات',S.wins],['أجوبة صحيحة',S.answers],['سلسلة الأيام',streak()],['جولات الكرة',doneCount('f')+'/'+ids('f').length],['جولات الألعاب',doneCount('g')+'/'+ids('g').length]].map(x=>`<div class="glass"><b>${x[1]}</b>${x[0]}</div>`).join('')}</div>
+ <div class="card glass" style="margin-top:12px"><div class="mut">المظهر</div><div class="row" style="margin-top:8px">${THEMES.map(t=>`<button data-th="${t[0]}" class="${S.theme===t[0]?'on':''}">${t[1]}</button>`).join('')}</div></div>
  <button id="snd" class="card glass c" style="margin-top:12px">${S.sound?'🔊 الأصوات مفعّلة':'🔇 الأصوات متوقفة'}</button>`;
  $('#name').oninput=e=>{S.name=e.target.value;store()};
  $('#pick').onclick=()=>$('#file').click();
@@ -134,6 +159,7 @@ function me(){
   img.onload=()=>{const c=document.createElement('canvas'),s=Math.min(img.width,img.height);c.width=c.height=320;c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,320,320);S.photo=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(u);if(!store())toast('ما كدرت أحفظ الصورة');checkAch();go('me')};
   img.onerror=()=>toast('ما كدرت أفتح الصورة');img.src=u};
  if($('#rm'))$('#rm').onclick=()=>{S.photo='';store();go('me')};
+ on('[data-th]',b=>{S.theme=b.dataset.th;store();applyTheme();go('me')});
  $('#snd').onclick=()=>{S.sound=!S.sound;store();go('me')};
 }
 function play(i,mode={}){
@@ -182,5 +208,5 @@ function finish(msg,win){
  S.best[t]=Math.max(S.best[t]||0,R.score);store();draw(msg);checkAch();
 }
 addEventListener('pointerdown',e=>{const g=e.target.closest('.glass,.card');if(!g)return;const b=g.getBoundingClientRect();g.style.setProperty('--x',e.clientX-b.left+'px');g.style.setProperty('--y',e.clientY-b.top+'px')});
-go('home');
+applyTheme();go('home');
 </script></body></html>

@@ -3,13 +3,23 @@ import WebKit
 
 @main
 struct TopAyhamApp: App {
+    @AppStorage("theme") private var theme = "brown"
+
+    private var background: Color {
+        switch theme {
+        case "dark": return .black
+        case "light": return Color(red: 247/255, green: 245/255, blue: 242/255)
+        default: return Color(red: 36/255, green: 19/255, blue: 10/255)
+        }
+    }
+
     var body: some Scene {
         WindowGroup {
             ZStack {
-                Color(red: 42/255, green: 23/255, blue: 12/255).ignoresSafeArea()
+                background.ignoresSafeArea()
                 WebView().ignoresSafeArea(.container)
             }
-            .preferredColorScheme(.dark)
+            .preferredColorScheme(theme == "light" ? .light : .dark)
         }
     }
 }
@@ -17,6 +27,10 @@ struct TopAyhamApp: App {
 struct WebView: UIViewRepresentable {
     final class Haptics: NSObject, WKScriptMessageHandler {
         func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+            if message.name == "theme", let value = message.body as? String {
+                UserDefaults.standard.set(value, forKey: "theme")
+                return
+            }
             switch message.body as? String {
             case "ok": UIImpactFeedbackGenerator(style: .light).impactOccurred()
             case "bad": UINotificationFeedbackGenerator().notificationOccurred(.error)
@@ -28,7 +42,9 @@ struct WebView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
-        config.userContentController.add(Haptics(), name: "haptic")
+        let bridge = Haptics()
+        config.userContentController.add(bridge, name: "haptic")
+        config.userContentController.add(bridge, name: "theme")
         let web = WKWebView(frame: .zero, configuration: config)
         web.scrollView.contentInsetAdjustmentBehavior = .never
         web.isOpaque = false
