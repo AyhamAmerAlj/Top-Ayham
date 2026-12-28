@@ -47,6 +47,10 @@ body.playing{padding-bottom:calc(env(safe-area-inset-bottom) + 20px)}
 .lock{opacity:.5}
 .spark.emo{width:auto;height:auto;background:none;font-style:normal;font-size:1.8rem}
 .slot.big-emo bdi{font-size:1.45rem;letter-spacing:3px}
+.pts{color:var(--gold);font-weight:700}
+.gold{border-color:var(--gold)!important;box-shadow:inset 0 0 22px rgba(234,189,128,.45),0 0 16px rgba(234,189,128,.3)!important}
+.tfcard{font-size:1.35rem;min-height:170px;display:flex!important;align-items:center;justify-content:center;touch-action:none;transition:transform .2s;user-select:none;-webkit-user-select:none}
+.tiles{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin:10px 0}.tiles span{min-width:34px;padding:6px 8px;border-radius:12px;font-size:1.4rem;font-weight:700}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 [data-theme=dark]{--tx:#f5f5f7;--mut:#a7a7b0;--gold:#eabd80}
@@ -77,7 +81,7 @@ body.playing{padding-bottom:calc(env(safe-area-inset-bottom) + 20px)}
 const D=__DATA__;
 const $=s=>document.querySelector(s),app=$('#app'),nav=$('#nav');
 const KEY='topayham2';
-const blank={name:'',photo:'',best:{},done:{},ach:{},wins:0,answers:0,daily:'',streak:0,sound:true,fun:true,miss:{},bonus:0,spin:'',theme:'brown',level:0,timed:false};
+const blank={name:'',photo:'',best:{},done:{},ach:{},wins:0,answers:0,daily:'',streak:0,sound:true,cards:{},solved:{},tf:0,fun:true,miss:{},bonus:0,spin:'',theme:'brown',level:0,timed:false};
 let S={...blank};try{S={...blank,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
 const LV=[{n:'سهل',l:7,h:5,x:1},{n:'صعب',l:4,h:2,x:2},{n:'أسطوري',l:1,h:0,x:3}];
@@ -86,6 +90,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const G=__SYN__;
 __MATCH__
 const missKey=x=>x[0]+'|'+x[1];
+const PTS=[100,85,70,60,50,40,30,25,20,15];
 const names=(r,i)=>r.k==='clue'?r.a[i].slice(1):r.a[i];
 const target=r=>Math.min(10,r.a.length);
 const ids=c=>D.map((r,i)=>i).filter(i=>D[i].c===c);
@@ -144,9 +149,9 @@ function checkAch(){ACH.forEach(a=>{if(!S.ach['got_'+a[0]]&&a[3]()){S.ach['got_'
 const avatar=(cls='')=>`<div class="av ${cls}">${S.photo?`<img src="${S.photo}" alt="">`:esc((S.name||'A').trim()[0]||'A')}</div>`;
 function on(sel,fn){app.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b))}
 function go(t){tab=t;clearInterval(timer);R=null;document.body.classList.remove('playing');nav.style.display='';
- nav.innerHTML=[['home','🏠','الرئيسية'],['rounds','🗂️','الجولات'],['journey','🗺️','الرحلة'],['ach','🏅','إنجازات'],['me','👤','ملفي']].map(x=>`<button data-t="${x[0]}" class="${x[0]===t?'on':''}"><span>${x[1]}</span>${x[2]}</button>`).join('');
+ nav.innerHTML=[['home','🏠','الرئيسية'],['rounds','🗂️','الجولات'],['puzzles','🧩','ألغاز'],['enc','📚','الموسوعة'],['me','👤','ملفي']].map(x=>`<button data-t="${x[0]}" class="${x[0]===t?'on':''}"><span>${x[1]}</span>${x[2]}</button>`).join('');
  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.t));
- ({home,rounds,journey,ach,me})[t]();scrollTo(0,0)}
+ ({home,rounds,journey,ach,me,puzzles,enc})[t]();scrollTo(0,0)}
 const catTabs=()=>`<div class="row"><button data-c="f" class="${cat==='f'?'on':''}">⚽ كرة القدم</button><button data-c="g" class="${cat==='g'?'on':''}">🎮 الألعاب</button></div>`;
 const options=()=>`<div class="card glass"><div class="mut">مستوى الصعوبة</div><div class="row" style="margin:8px 0">${LV.map((l,i)=>`<button data-lv="${i}" class="${S.level===i?'on':''}">${l.n}</button>`).join('')}</div><button id="timed" class="${S.timed?'on':''}" style="width:100%">⏱️ تحدي 60 ثانية: ${S.timed?'مفعّل':'متوقف'}</button><div class="mut c" style="margin-top:6px">${LV[S.level].l} قلوب · ${LV[S.level].h} تلميحات · النقاط ×${LV[S.level].x*(S.timed?2:1)}</div></div>`;
 function bindOptions(){on('[data-lv]',b=>{S.level=+b.dataset.lv;store();go(tab)});const t=$('#timed');if(t)t.onclick=()=>{S.timed=!S.timed;store();go(tab)}}
@@ -156,8 +161,10 @@ function home(){
  app.innerHTML=`<h1>Top <b>Ayham</b></h1><p class="c mut">${D.length} جولة · خمّن العشرة وأثبت إنك خبير</p>
  <button class="card glass" id="prof" style="margin-top:14px;display:flex;gap:12px;align-items:center">${avatar()}<span><b>${esc(S.name||'اضغط وسوي ملفك')}</b><br><span class="mut">${title()} · ${total()} نقطة</span></span></button>
  <button class="card glass" id="daily"><b>📅 تحدي اليوم ${done?'✅':''}</b><br><span class="mut">${esc(D[dailyId()].t)} · سلسلة ${streak()} يوم 🔥</span></button>
- ${options()}<div class="row" style="margin-bottom:12px"><button id="review">🔁 أخطائي (${Object.keys(S.miss).length})</button>${S.fun?`<button id="wheel">🎡 ${S.spin===day()?'باچر':'عجلة الحظ'}</button>`:''}</div>
+ ${options()}<div class="row" style="margin-bottom:12px"><button id="jr">🗺️ رحلة الأبطال</button><button id="ac">🏅 الإنجازات</button></div>
+ <div class="row" style="margin-bottom:12px"><button id="review">🔁 أخطائي (${Object.keys(S.miss).length})</button>${S.fun?`<button id="wheel">🎡 ${S.spin===day()?'باچر':'عجلة الحظ'}</button>`:''}</div>
  <button class="card on c" id="rnd">🎲 جولة عشوائية</button>`;
+ $('#jr').onclick=()=>go('journey');$('#ac').onclick=()=>go('ach');
  $('#review').onclick=review;if($('#wheel'))$('#wheel').onclick=spin;
  let taps=0;app.querySelector('h1').onclick=()=>{if(S.fun&&++taps%5===0){rain(['⚽','🎮','🏆','🕹️','😂'],40);toast('🤪 لگيت الشطحة السرية!')}};
  $('#prof').onclick=()=>go('me');$('#daily').onclick=()=>play(dailyId(),{daily:true});
@@ -205,10 +212,11 @@ function play(i,mode={},custom){
 function draw(msg=''){
  const {r,found,over}=R,T=target(r);let slots='';
  const keep=$('#in')?$('#in').value:'';
- if(r.k==='clue')slots=r.a.map((x,j)=>{const ok=found.includes(j);return `<div class="slot ${r.s==='خمّن من الإيموجي'||/^\p{Extended_Pictographic}/u.test(x[0])?'big-emo ':''}${ok?'ok':over?'miss':''}" data-j="${j}"><i>${j+1}</i><span><bdi>${x[0]}</bdi>${ok||over?`<em><bdi>${x[1]}</bdi></em>`:R.hinted[j]?`<em>${R.hinted[j]}</em>`:''}</span></div>`}).join('');
+ if(r.k==='rank')slots=r.a.map((x,j)=>{const ok=found.includes(j);return `<div class="slot ${ok?'ok':over?'miss':''}" data-j="${j}"><i>${j+1}</i><span><bdi>${ok||over?x[0]:(R.hinted[j]||'؟')}</bdi></span><b class="pts">${PTS[j]}</b></div>`}).join('');
+ else if(r.k==='clue')slots=r.a.map((x,j)=>{const ok=found.includes(j);return `<div class="slot ${r.s==='خمّن من الإيموجي'||/^\p{Extended_Pictographic}/u.test(x[0])?'big-emo ':''}${ok?'ok':over?'miss':''}" data-j="${j}"><i>${j+1}</i><span><bdi>${x[0]}</bdi>${ok||over?`<em><bdi>${x[1]}</bdi></em>`:R.hinted[j]?`<em>${R.hinted[j]}</em>`:''}</span></div>`}).join('');
  else{for(let j=0;j<T;j++){const k=found[j];slots+=`<div class="slot ${k!=null?'ok':''}"><i>${j+1}</i><span><bdi>${k!=null?r.a[k][0]:(R.hinted['p'+j]||'؟')}</bdi></span></div>`}
   if(over){const rest=r.a.filter((x,j)=>!found.includes(j)).map(x=>`<bdi>${x[0]}</bdi>`).join('، ');if(rest)slots+=`<h2>إجابات ثانية صحيحة</h2><p>${rest}</p>`}}
- app.innerHTML=`<div class="row"><button id="back" style="flex:0 0 auto">→ رجوع</button><div class="c mut">${R.mode.boss?'🐉 زعيم · ':R.mode.daily?'📅 تحدي اليوم · ':R.mode.review?'🔁 مراجعة · ':''}${LV[R.lv].n}</div></div><h2>${r.t}</h2><p class="mut c">${r.k==='clue'?'لكل تلميح جواب واحد':'اكتب أي '+T+' إجابات صحيحة'} · عربي أو إنكليزي</p>
+ app.innerHTML=`<div class="row"><button id="back" style="flex:0 0 auto">→ رجوع</button><div class="c mut">${R.mode.boss?'🐉 زعيم · ':R.mode.daily?'📅 تحدي اليوم · ':R.mode.review?'🔁 مراجعة · ':''}${LV[R.lv].n}</div></div><h2>${r.t}</h2><p class="mut c">${r.k==='rank'?r.h+' · المرتبة الأعلى نقاطها أكثر':r.k==='clue'?'لكل تلميح جواب واحد':'اكتب أي '+T+' إجابات صحيحة'} · عربي أو إنكليزي</p>
  <div class="card glass row c" style="margin:10px 0;padding:10px"><b>${R.lives?'❤️ '+R.lives:'💔'}</b>${R.timed?`<b id="time">⏱️ ${R.time}</b>`:''}<b>${found.length}/${T}</b><b>${R.score} نقطة</b></div>${slots}
  <div class="bar glass"><div id="msg">${msg}</div>${over?'<div class="row"><button class="on" id="again">إعادة</button><button id="next">التالي</button></div>':`<form class="row"><input id="in" placeholder="اكتب جوابك" autocomplete="off" autocorrect="off" enterkeyhint="send" style="flex:3"><button class="on">تأكيد</button></form><div class="row" style="margin-top:8px"><button id="hint" ${R.hints?'':'disabled'}>💡 تلميح (${R.hints})</button><button id="give">استسلم</button></div>`}</div>`;
  $('#back').onclick=()=>go(R.mode.journey?'journey':R.mode.daily?'home':'rounds');
@@ -221,7 +229,7 @@ function guess(v){
  const n=norm(v);if(!n||R.over)return;
  const hits=findHits(R.r.a.map((x,j)=>names(R.r,j)),v);
  const j=hits.find(j=>!R.found.includes(j));let msg,bad=false;
- if(j!=null){R.found.push(j);R.score+=10*LV[R.lv].x*(R.timed?2:1)*(R.double?2:1);R.double=false;S.answers++;R.end+=5000;if(R.r.k==='clue')delete S.miss[missKey(R.r.a[j])];msg=(S.fun?pick(YAY):'✅ صح')+(R.timed?' +5 ثواني':'');fx('ok');
+ if(j!=null){R.found.push(j);R.score+=(R.r.k==='rank'?PTS[j]:10)*LV[R.lv].x*(R.timed?2:1)*(R.double?2:1);R.double=false;S.answers++;R.end+=5000;if(R.r.k==='clue')delete S.miss[missKey(R.r.a[j])];msg=(R.r.k==='rank'?`✅ المرتبة ${j+1} · +${PTS[j]*LV[R.lv].x}`:S.fun?pick(YAY):'✅ صح')+(R.timed?' +5 ثواني':'');fx('ok');
   const gift=surprise();if(gift)msg=gift;
   if(R.found.length>=target(R.r))return finish('🏆 عاشت إيدك!',true)}
  else if(hits.length)msg='مكتوب من قبل';
@@ -231,18 +239,19 @@ function guess(v){
 }
 function hint(){
  if(!R.hints)return;
- const free=R.r.a.map((x,j)=>j).filter(j=>!R.found.includes(j)&&!(R.r.k==='clue'&&R.hinted[j]));
- const key=R.r.k==='clue'?null:'p'+R.found.length;if(!free.length||(key&&R.hinted[key]))return;
- const j=free[R.r.k==='clue'?0:Math.random()*free.length|0],a=String(R.r.k==='clue'?R.r.a[j][1]:R.r.a[j][0]);
- R.hinted[key||j]=`يبدأ بـ «<bdi>${a.slice(0,/^\d+$/.test(a)?3:2)}</bdi>»`;R.hints--;R.score=Math.max(0,R.score-3);draw();
+ const free=R.r.a.map((x,j)=>j).filter(j=>!R.found.includes(j)&&!(R.r.k!=='pool'&&R.hinted[j]));
+ const key=R.r.k==='pool'?'p'+R.found.length:null;if(!free.length||(key&&R.hinted[key]))return;
+ const j=free[R.r.k==='pool'?Math.random()*free.length|0:0],a=String(R.r.k==='clue'?R.r.a[j][1]:R.r.a[j][0]);
+ R.hinted[key===null?j:key]=`يبدأ بـ «<bdi>${a.slice(0,/^\d+$/.test(a)?3:2)}</bdi>»`;R.hints--;R.score=Math.max(0,R.score-3);draw();
 }
 function finish(msg,win){
  if(R.over)return;R.over=true;clearInterval(timer);const t=R.r.t;
  if(R.r.k==='clue')R.r.a.forEach((x,j)=>{if(!R.found.includes(j))S.miss[missKey(x)]=x});
- if(win){R.score+=R.lives*5*LV[R.lv].x+(R.timed?R.time:0);S.wins++;if(!R.mode.review)S.done[t]=1;if(R.lv===2)S.ach.legend=1;if(R.timed)S.ach.speed=1;if(R.mode.boss)S.ach.boss=1;fx('win');party()}
+ if(win){R.score+=R.lives*5*LV[R.lv].x+(R.timed?R.time:0);S.wins++;if(!R.mode.review)S.done[t]=1;giveCard();if(R.lv===2)S.ach.legend=1;if(R.timed)S.ach.speed=1;if(R.mode.boss)S.ach.boss=1;fx('win');party()}
  if(R.mode.daily&&S.daily!==day()){S.streak=S.daily===day(-1)?S.streak+1:1;S.daily=day()}
  if(!R.mode.review)S.best[t]=Math.max(S.best[t]||0,R.score);store();draw(msg);checkAch();
 }
 addEventListener('pointerdown',e=>{const g=e.target.closest('.glass,.card');if(!g)return;const b=g.getBoundingClientRect();g.style.setProperty('--x',e.clientX-b.left+'px');g.style.setProperty('--y',e.clientY-b.top+'px')});
+__EXTRA__
 applyTheme();go('home');
 </script></body></html>
