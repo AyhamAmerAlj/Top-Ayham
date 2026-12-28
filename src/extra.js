@@ -99,11 +99,11 @@ function full(on){nav.style.display=on?'none':'';document.body.classList.toggle(
 function puzzles(){
  full(false);
  const solved=c=>WHO.filter(w=>w.c===c&&S.solved[w.a[0]]).length,all=c=>WHO.filter(w=>w.c===c).length;
- app.innerHTML=`<h2>🧩 مرحلة الألغاز</h2>
- <button class="card glass" data-who="g"><b>🕵️ منو آني؟ سلاسل الألعاب</b><br><span class="mut">${solved('g')}/${all('g')} · كلما تعرف أسرع، نقاطك أكثر</span></button>
- <button class="card glass" data-who="f"><b>🕵️ منو آني؟ كرة القدم</b><br><span class="mut">${solved('f')}/${all('f')} · أندية ونجوم</span></button>
- <button class="card glass" id="tf"><b>🤥 صح لو چذب</b><br><span class="mut">10 معلومات · 3 قلوب · أفضل نتيجة ${S.tf}/10</span></button>
- <button class="card glass" id="mix"><b>🔤 الحروف المبعثرة</b><br><span class="mut">رتّب الاسم: ألعاب وأندية ولاعبين</span></button>`;
+ app.innerHTML=`<h2>🧩 مرحلة الألغاز</h2>${liaBox('hi','يلا نحل ألغاز! 🧩')}
+ <button class="card glass" data-who="g">${art('who','#7b4fc4','#2b1a55')}<b>🕵️ منو آني؟ سلاسل الألعاب</b><br><span class="mut">${solved('g')}/${all('g')} · كلما تعرف أسرع، نقاطك أكثر</span></button>
+ <button class="card glass" data-who="f">${art('ball','#3f9d62','#12432a')}<b>🕵️ منو آني؟ كرة القدم</b><br><span class="mut">${solved('f')}/${all('f')} · أندية ونجوم</span></button>
+ <button class="card glass" id="tf">${art('tf','#d98b3a','#6b2f12')}<b>🤥 صح لو چذب</b><br><span class="mut">10 معلومات · 3 قلوب · أفضل نتيجة ${S.tf}/10</span></button>
+ <button class="card glass" id="mix">${art('mix','#3b7fc4','#14304f')}<b>🔤 الحروف المبعثرة</b><br><span class="mut">رتّب الاسم: ألعاب وأندية ولاعبين</span></button>`;
  on('[data-who]',b=>whoPlay(b.dataset.who));$('#tf').onclick=tfPlay;$('#mix').onclick=mixPlay;
 }
 function whoPlay(c){
@@ -116,8 +116,8 @@ function whoPlay(c){
   if(over){$('#nx').onclick=()=>whoPlay(c);return}
   if($('#more'))$('#more').onclick=()=>{shown++;draw()};
   app.querySelector('form').onsubmit=e=>{e.preventDefault();const v=$('#in').value;if(!norm(v))return;
-   if(findHits([w.a],v).length){over=true;const p=(5-shown)*25;addPoints(p);S.solved[w.a[0]]=1;S.answers++;store();fx('win');party();draw(`🎉 عرفتها! +${p}`);giveCard();checkAch()}
-   else{tries--;fx('bad');if(!tries){over=true;draw('💔 خلصت المحاولات')}else{if(shown<4)shown++;draw('❌ مو هذا')}}};
+   if(findHits([w.a],v).length){over=true;const p=(5-shown)*25;addPoints(p);S.solved[w.a[0]]=1;S.answers++;store();fx('win');party();liaVoice('win');draw(`🎉 عرفتها! +${p}`);giveCard();checkAch()}
+   else{tries--;fx('bad');liaVoice(tries?'bad':'lose');if(!tries){over=true;draw('💔 خلصت المحاولات')}else{if(shown<4)shown++;draw('❌ مو هذا')}}};
  };draw();
 }
 function tfPlay(){

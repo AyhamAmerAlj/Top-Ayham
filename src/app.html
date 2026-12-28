@@ -51,6 +51,10 @@ body.playing{padding-bottom:calc(env(safe-area-inset-bottom) + 20px)}
 .gold{border-color:var(--gold)!important;box-shadow:inset 0 0 22px rgba(234,189,128,.45),0 0 16px rgba(234,189,128,.3)!important}
 .tfcard{font-size:1.35rem;min-height:170px;display:flex!important;align-items:center;justify-content:center;touch-action:none;transition:transform .2s;user-select:none;-webkit-user-select:none}
 .tiles{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin:10px 0}.tiles span{min-width:34px;padding:6px 8px;border-radius:12px;font-size:1.4rem;font-weight:700}
+.lia{display:flex!important;gap:12px;align-items:center;padding:10px 14px}.lia .face{width:92px;flex:none;animation:float 3s ease-in-out infinite alternate}.lia svg{width:100%;display:block}.lia b{color:var(--gold)}.lia button{padding:6px 14px;margin-top:6px}
+@keyframes float{to{transform:translateY(-5px)}}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+.art{display:block;width:100%;height:96px;border-radius:18px;margin-bottom:10px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 [data-theme=dark]{--tx:#f5f5f7;--mut:#a7a7b0;--gold:#eabd80}
@@ -81,7 +85,7 @@ body.playing{padding-bottom:calc(env(safe-area-inset-bottom) + 20px)}
 const D=__DATA__;
 const $=s=>document.querySelector(s),app=$('#app'),nav=$('#nav');
 const KEY='topayham2';
-const blank={name:'',photo:'',best:{},done:{},ach:{},wins:0,answers:0,daily:'',streak:0,sound:true,cards:{},solved:{},tf:0,fun:true,miss:{},bonus:0,spin:'',theme:'brown',level:0,timed:false};
+const blank={name:'',photo:'',best:{},done:{},ach:{},wins:0,answers:0,daily:'',streak:0,sound:true,lia:true,cards:{},solved:{},tf:0,fun:true,miss:{},bonus:0,spin:'',theme:'brown',level:0,timed:false};
 let S={...blank};try{S={...blank,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
 const LV=[{n:'سهل',l:7,h:5,x:1},{n:'صعب',l:4,h:2,x:2},{n:'أسطوري',l:1,h:0,x:3}];
@@ -160,7 +164,8 @@ function home(){
  const done=S.daily===day();
  app.innerHTML=`<h1>Top <b>Ayham</b></h1><p class="c mut">${D.length} جولة · خمّن العشرة وأثبت إنك خبير</p>
  <button class="card glass" id="prof" style="margin-top:14px;display:flex;gap:12px;align-items:center">${avatar()}<span><b>${esc(S.name||'اضغط وسوي ملفك')}</b><br><span class="mut">${title()} · ${total()} نقطة</span></span></button>
- <button class="card glass" id="daily"><b>📅 تحدي اليوم ${done?'✅':''}</b><br><span class="mut">${esc(D[dailyId()].t)} · سلسلة ${streak()} يوم 🔥</span></button>
+ ${liaBox('hi')}
+ <button class="card glass" id="daily">${art('day','#c58645','#6b3415')}<b>📅 تحدي اليوم ${done?'✅':''}</b><br><span class="mut">${esc(D[dailyId()].t)} · سلسلة ${streak()} يوم 🔥</span></button>
  ${options()}<div class="row" style="margin-bottom:12px"><button id="jr">🗺️ رحلة الأبطال</button><button id="ac">🏅 الإنجازات</button></div>
  <div class="row" style="margin-bottom:12px"><button id="review">🔁 أخطائي (${Object.keys(S.miss).length})</button>${S.fun?`<button id="wheel">🎡 ${S.spin===day()?'باچر':'عجلة الحظ'}</button>`:''}</div>
  <button class="card on c" id="rnd">🎲 جولة عشوائية</button>`;
@@ -191,7 +196,8 @@ function me(){
  <input id="file" type="file" accept="image/*" hidden><div class="row"><button id="pick" class="on">📷 اختر صورة</button>${S.photo?'<button id="rm">احذف الصورة</button>':''}</div></div>
  <div class="grid">${[['النقاط',total()],['الانتصارات',S.wins],['أجوبة صحيحة',S.answers],['سلسلة الأيام',streak()],['جولات الكرة',doneCount('f')+'/'+ids('f').length],['جولات الألعاب',doneCount('g')+'/'+ids('g').length]].map(x=>`<div class="glass"><b>${x[1]}</b>${x[0]}</div>`).join('')}</div>
  <div class="card glass" style="margin-top:12px"><div class="mut">المظهر</div><div class="row" style="margin-top:8px">${THEMES.map(t=>`<button data-th="${t[0]}" class="${S.theme===t[0]?'on':''}">${t[1]}</button>`).join('')}</div></div>
- <button id="fun" class="card glass c" style="margin-top:12px">${S.fun?'🤪 الشطحات مفعّلة':'😐 الشطحات متوقفة'}</button>
+ <button id="liat" class="card glass c" style="margin-top:12px">${S.lia?'💁‍♀️ Lia وياك':'Lia متوقفة'}</button>
+ <button id="fun" class="card glass c">${S.fun?'🤪 الشطحات مفعّلة':'😐 الشطحات متوقفة'}</button>
  <button id="snd" class="card glass c">${S.sound?'🔊 الأصوات مفعّلة':'🔇 الأصوات متوقفة'}</button>`;
  $('#name').oninput=e=>{S.name=e.target.value;store()};
  $('#pick').onclick=()=>$('#file').click();
@@ -200,6 +206,7 @@ function me(){
   img.onerror=()=>toast('ما كدرت أفتح الصورة');img.src=u};
  if($('#rm'))$('#rm').onclick=()=>{S.photo='';store();go('me')};
  on('[data-th]',b=>{S.theme=b.dataset.th;store();applyTheme();go('me')});
+ $('#liat').onclick=()=>{S.lia=!S.lia;store();go('me')};
  $('#fun').onclick=()=>{S.fun=!S.fun;store();go('me')};
  $('#snd').onclick=()=>{S.sound=!S.sound;store();go('me')};
 }
@@ -214,14 +221,15 @@ function draw(msg=''){
  const keep=$('#in')?$('#in').value:'';
  if(r.k==='rank')slots=r.a.map((x,j)=>{const ok=found.includes(j);return `<div class="slot ${ok?'ok':over?'miss':''}" data-j="${j}"><i>${j+1}</i><span><bdi>${ok||over?x[0]:(R.hinted[j]||'؟')}</bdi></span><b class="pts">${PTS[j]}</b></div>`}).join('');
  else if(r.k==='clue')slots=r.a.map((x,j)=>{const ok=found.includes(j);return `<div class="slot ${r.s==='خمّن من الإيموجي'||/^\p{Extended_Pictographic}/u.test(x[0])?'big-emo ':''}${ok?'ok':over?'miss':''}" data-j="${j}"><i>${j+1}</i><span><bdi>${x[0]}</bdi>${ok||over?`<em><bdi>${x[1]}</bdi></em>`:R.hinted[j]?`<em>${R.hinted[j]}</em>`:''}</span></div>`}).join('');
- else{for(let j=0;j<T;j++){const k=found[j];slots+=`<div class="slot ${k!=null?'ok':''}"><i>${j+1}</i><span><bdi>${k!=null?r.a[k][0]:(R.hinted['p'+j]||'؟')}</bdi></span></div>`}
+ else{for(let j=0;j<T;j++){const k=found[j];slots+=`<div class="slot ${k!=null?'ok':''}"><i>${j+1}</i><span>${k!=null?`<bdi>${r.a[k][0]}</bdi>`:(R.hinted['p'+j]||'؟')}</span></div>`}
   if(over){const rest=r.a.filter((x,j)=>!found.includes(j)).map(x=>`<bdi>${x[0]}</bdi>`).join('، ');if(rest)slots+=`<h2>إجابات ثانية صحيحة</h2><p>${rest}</p>`}}
  app.innerHTML=`<div class="row"><button id="back" style="flex:0 0 auto">→ رجوع</button><div class="c mut">${R.mode.boss?'🐉 زعيم · ':R.mode.daily?'📅 تحدي اليوم · ':R.mode.review?'🔁 مراجعة · ':''}${LV[R.lv].n}</div></div><h2>${r.t}</h2><p class="mut c">${r.k==='rank'?r.h+' · المرتبة الأعلى نقاطها أكثر':r.k==='clue'?'لكل تلميح جواب واحد':'اكتب أي '+T+' إجابات صحيحة'} · عربي أو إنكليزي</p>
- <div class="card glass row c" style="margin:10px 0;padding:10px"><b>${R.lives?'❤️ '+R.lives:'💔'}</b>${R.timed?`<b id="time">⏱️ ${R.time}</b>`:''}<b>${found.length}/${T}</b><b>${R.score} نقطة</b></div>${slots}
+ <div class="card glass row c" style="margin:10px 0;padding:10px"><b>${R.lives?'❤️ '+R.lives:'💔'}</b>${R.timed?`<b id="time">⏱️ ${R.time}</b>`:''}<b>${found.length}/${T}</b><b>${R.score} نقطة</b></div>${liaBox(over?(R.won?'win':'lose'):'help',over?'':(R.liaUsed?'ساعدتك، الباقي عليك 😉':'إذا علگت، آني هنا'),over||R.liaUsed?'':'<br><button id="liahelp" type="button">💁‍♀️ ساعديني</button>')}${slots}
  <div class="bar glass"><div id="msg">${msg}</div>${over?'<div class="row"><button class="on" id="again">إعادة</button><button id="next">التالي</button></div>':`<form class="row"><input id="in" placeholder="اكتب جوابك" autocomplete="off" autocorrect="off" enterkeyhint="send" style="flex:3"><button class="on">تأكيد</button></form><div class="row" style="margin-top:8px"><button id="hint" ${R.hints?'':'disabled'}>💡 تلميح (${R.hints})</button><button id="give">استسلم</button></div>`}</div>`;
  $('#back').onclick=()=>go(R.mode.journey?'journey':R.mode.daily?'home':'rounds');
  if(over){$('#again').onclick=()=>R.mode.review?review():play(R.i,R.mode);$('#next').onclick=()=>{if(R.mode.review)return Object.keys(S.miss).length?review():go('home');const l=ids(r.c),k=(l.indexOf(R.i)+1)%l.length;if(R.mode.journey&&!S.done[r.t])return go('journey');play(l[k],R.mode.journey?{journey:true,boss:k%5===4}:{})};return}
  $('#in').value=keep;
+ if($('#liahelp'))$('#liahelp').onclick=liaHelp;
  app.querySelector('form').onsubmit=e=>{e.preventDefault();guess($('#in').value)};
  $('#hint').onclick=hint;$('#give').onclick=()=>finish('هذي الإجابات',false);
 }
@@ -234,7 +242,7 @@ function guess(v){
   if(R.found.length>=target(R.r))return finish('🏆 عاشت إيدك!',true)}
  else if(hits.length)msg='مكتوب من قبل';
  else{R.lives--;bad=true;msg=S.fun?pick(NAY):'❌ غلط';fx('bad');if(!R.lives)return finish('خلصت القلوب',false)}
- store();$('#in').value='';draw(msg);if(bad)$('.bar').classList.add('shake');
+ store();$('#in').value='';draw(msg);liaReact(bad?'bad':'ok');if(bad)$('.bar').classList.add('shake');
  $('#in').focus({preventScroll:true});const s=app.querySelector(`[data-j="${j}"]`);if(s)s.scrollIntoView({block:'center',behavior:'smooth'});
 }
 function hint(){
@@ -245,13 +253,14 @@ function hint(){
  R.hinted[key===null?j:key]=`يبدأ بـ «<bdi>${a.slice(0,/^\d+$/.test(a)?3:2)}</bdi>»`;R.hints--;R.score=Math.max(0,R.score-3);draw();
 }
 function finish(msg,win){
- if(R.over)return;R.over=true;clearInterval(timer);const t=R.r.t;
+ if(R.over)return;R.over=true;R.won=win;clearInterval(timer);const t=R.r.t;
  if(R.r.k==='clue')R.r.a.forEach((x,j)=>{if(!R.found.includes(j))S.miss[missKey(x)]=x});
  if(win){R.score+=R.lives*5*LV[R.lv].x+(R.timed?R.time:0);S.wins++;if(!R.mode.review)S.done[t]=1;giveCard();if(R.lv===2)S.ach.legend=1;if(R.timed)S.ach.speed=1;if(R.mode.boss)S.ach.boss=1;fx('win');party()}
  if(R.mode.daily&&S.daily!==day()){S.streak=S.daily===day(-1)?S.streak+1:1;S.daily=day()}
- if(!R.mode.review)S.best[t]=Math.max(S.best[t]||0,R.score);store();draw(msg);checkAch();
+ if(!R.mode.review)S.best[t]=Math.max(S.best[t]||0,R.score);store();draw(msg);liaVoice(win?'win':'lose');checkAch();
 }
 addEventListener('pointerdown',e=>{const g=e.target.closest('.glass,.card');if(!g)return;const b=g.getBoundingClientRect();g.style.setProperty('--x',e.clientX-b.left+'px');g.style.setProperty('--y',e.clientY-b.top+'px')});
 __EXTRA__
+__LIA__
 applyTheme();go('home');
 </script></body></html>
